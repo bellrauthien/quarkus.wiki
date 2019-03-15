@@ -409,6 +409,11 @@ I made some changes in the code. Let's see how the hot deployment works:
 
 The application started in 1.233 seconds and the hot replacements were about 1.016 seconds and 0.411 seconds. Very fast!
 
+# Repo
+
+If you want to take a look into the code, just clone the repo:
+https://github.com/bellrauthien/quarkus.git
+
 # Conclusions
 
 1. I will make tests with other frameworks and libraries such as Helidon and others just to compare the starting time and resource usage (CPU, Memory), the executable file size, the container size and others.
