@@ -423,7 +423,7 @@ I did build a Docker container for a Helidon similar app. The results are the fo
 
 ## Containers
 
-This is the size of the Docker containers, Quarks container is the half of size of the Helidon container:
+This is the size of the Docker containers, Quarkus container smaller than the Helidon container:
 
 ```
 ➜  helidon-quickstart-mp docker images
