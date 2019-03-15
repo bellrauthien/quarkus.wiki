@@ -2,13 +2,13 @@
 
 We will need:
 
-* Any IDE
+* A text editor (just to view the code) or an IDE (if you want to code more things)
 * JDK installed and JAVA_HOME exported
 * Apache Maven 3.5.3+
 
 # Create the code project
 
-To create the code you only need the following Maven command:
+To create the code you only need to run the following Maven command:
 
 ```
 mvn io.quarkus:quarkus-maven-plugin:0.11.0:create \
@@ -20,7 +20,7 @@ mvn io.quarkus:quarkus-maven-plugin:0.11.0:create \
 
 # Ready to run
 
-That's it. Now you can run the sample code with this Maven command:
+That's it! Now you can run the sample code with this Maven command:
 
 ```
 mvn compile quarkus:dev
@@ -33,7 +33,7 @@ Open your preferred browser and go to http://127.0.0.1:8080
 # How it works
 
 ## Welcome page
-The page you is served by Quarkus and its source code is here:
+The home page is served by Quarkus and its source code is here:
 
 ```
 src/main/resources/META-INF/resources/index.html
@@ -59,9 +59,9 @@ Application configuration is always needed, you will find it in this file:
 src/main/resources/META-INF/microprofile-config.properties
 ```
 
-# It is no magic
+# There is no magic
 
-This is no magic, if all of this was easy there are code behind the scenes. Let's take a look into the code.
+If all of this was easy there are code behind the scenes. Let's take a look into the code.
 
 ## Project code
 
@@ -108,7 +108,7 @@ Look at the dependencies in the POM file. We can notice that there are dependenc
       <artifactId>quarkus-arc</artifactId>
     </dependency>
 ```
-Also we will found Maven dependencies for JUnit and REST Assured (http://rest-assured.io/). Testing REST services is cool, we don't want to have only crazy exposed endpoints, what we need is reliable services.
+Also we will found Maven dependencies for JUnit and REST Assured (http://rest-assured.io/). Testing REST services is cool, we don't want to have only crazy exposed endpoints, what we need is reliable and tested services. So you can implement test cases using JUnit.
 
 ```
     <dependency>
@@ -125,7 +125,7 @@ Also we will found Maven dependencies for JUnit and REST Assured (http://rest-as
 
 ### The Dockerfile
 
-This is a very cool feature, our application is container-ready! Notice that you should run the following Maven commands before to build the container:
+This is a very cool feature, our application is container-ready! If you want to create a Docker container with the application inside you should run the following Maven commands before to build the container:
 
 Download Graal VM image and package the code. If you want to learn more about GraalVM just go here: https://www.graalvm.org/
 
@@ -331,14 +331,14 @@ There are, under the lib folder, all the dependencies for the application and al
 -rwxr-xr-x 1 root root 20M Mar 14 18:43 target/getting-started-1.0-SNAPSHOT-runner
 ```
 
-After build the container, we will have a 125MB docker container for this small application:
+After build the container, we will have a 125MB docker container for this small application. What do you think about the container size?:
 ```
 ➜  quarkus docker images
 REPOSITORY                                      TAG                 IMAGE ID            CREATED             SIZE
 quarkus/getting-started                         latest              8e0bac93f64e        17 hours ago        125MB
 ```
 
-What the Dockerfile does is to start from a minimal Fedora image, then copy and start the executable file of the application. This application is exposed through 8080 port.
+What the Dockerfile does is to start from a minimal Fedora image, then copy and run the executable file of the application. This application is exposed through 8080 port.
 
 ```
 FROM registry.fedoraproject.org/fedora-minimal
@@ -374,4 +374,3 @@ public class GreetingResource {
 
 Just that! If you are familiar with JAX-RS you will notice that there is no application class. That is one of the main differences when you use Quarkus, you don't need to create an application class. They (Quarkus) say that application class is supported but not required. In case we need to add an application class, we can do this using annotations (ApplicationScoped or RequestScoped). I think this is cool, our code will be clean.
 
- 
