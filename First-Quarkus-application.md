@@ -419,12 +419,7 @@ https://github.com/bellrauthien/quarkus.git
 1. I will make tests with other frameworks and libraries such as Helidon and others just to compare the starting time and resource usage (CPU, Memory), the executable file size, the container size and others.
 2. I like very much the hot deployment for development mode. I think it is useful when you are coding and you don't want to waste time restarting the application.
 3. I think the starting time is very fast, I need to compare with other technologies but I think Quarkus is very decent.
-4. I like that it is container ready (you will have a Dockerfile) but I would like to have an app.yml for K8s-ready apps. This can be a good new feature. (I did not notice this, but they did it. They added a knative folder with all needed for k8s deployment).
-5. I will to collect some metrics for this and more applications and compare the performance between different technologies. That will be interesting.
-
-# Update
-
-I did build a Docker container for a Helidon similar app. The results are the following.
+4. I will to collect some metrics for this and more applications and compare the performance between different technologies. That will be interesting.
 
 ## Containers
 
