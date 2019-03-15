@@ -1,14 +1,326 @@
 # Before to begin
+
 We will need:
+
 * Any IDE
 * JDK installed and JAVA_HOME exported
 * Apache Maven 3.5.3+
 
 # Create the code project
+
 To create the code you only need the following Maven command:
 
+```
 mvn io.quarkus:quarkus-maven-plugin:0.11.0:create \
     -DprojectGroupId=org.acme \
     -DprojectArtifactId=getting-started \
     -DclassName="org.acme.quickstart.GreetingResource" \
     -Dpath="/hello"
+```
+
+# Ready to run
+
+That's it. Now you can run the sample code with this Maven command:
+
+```
+mvn compile quarkus:dev
+```
+
+# Take a look into your browser
+
+Open your preferred browser and go to http://127.0.0.1:8080
+
+# How it works
+
+## Welcome page
+The page you is served by Quarkus and its source code is here:
+
+```
+src/main/resources/META-INF/resources/index.html
+```
+
+## Source code
+Then you can add REST resources, Servlets, functions and other services here:
+
+```
+src/main/java
+```
+
+## Static assets
+Any static files will be here. Here is where this index.html is living:
+
+```
+src/main/resources/META-INF/resources
+```
+## App Config
+Application configuration is always needed, you will find it in this file:
+
+```
+src/main/resources/META-INF/microprofile-config.properties
+```
+
+# It is no magic
+
+This is no magic, if all of this was easy there are code behind the scenes. Let's take a look into the code.
+
+## Project code
+
+```
+➜  quarkus tree
+.
+├── pom.xml
+├── src
+│   ├── main
+│   │   ├── docker
+│   │   │   └── Dockerfile
+│   │   ├── java
+│   │   │   └── org
+│   │   │       └── acme
+│   │   │           └── quickstart
+│   │   │               └── GreetingResource.java
+│   │   └── resources
+│   │       └── META-INF
+│   │           ├── microprofile-config.properties
+│   │           └── resources
+│   │               └── index.html
+│   └── test
+│       └── java
+│           └── org
+│               └── acme
+│                   └── quickstart
+│                       ├── GreetingResourceTest.java
+│                       └── NativeGreetingResourceIT.java
+└── target
+```
+
+### pom.xml
+
+Look at the dependencies in the POM file. We can notice that there are dependencies for RestEasy (https://resteasy.github.io/) and ArC runtime (ArC is a CDI-based dependency injection solution tailored for Quarkus architecture), this allow us to implement REST applications.
+
+```
+  <dependencies>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-resteasy</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-arc</artifactId>
+    </dependency>
+```
+Also we will found Maven dependencies for JUnit and REST Assured (http://rest-assured.io/). Testing REST services is cool, we don't want to have only crazy exposed endpoints, what we need is reliable services.
+
+```
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-junit5</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+```
+
+### Dockerfile
+
+This is a very cool feature, our application is container-ready! Notice that you should run the following Maven commands before to build the container:
+
+Download Graal VM image and package the code.
+```
+mvn package -Pnative -Dnative-image.docker-build=true
+```
+
+Then build the Docker image:
+```
+docker build -f src/main/docker/Dockerfile -t quarkus/getting-started .
+```
+
+This is what is generated after to package the Docker image:
+
+```
+└── target
+    ├── classes
+    │   ├── META-INF
+    │   │   ├── microprofile-config.properties
+    │   │   └── resources
+    │   │       └── index.html
+    │   ├── native-image.properties
+    │   ├── org
+    │   │   └── acme
+    │   │       └── quickstart
+    │   │           └── GreetingResource.class
+    │   └── quarkus.log
+    ├── generated-sources
+    │   └── annotations
+    ├── generated-test-sources
+    │   └── test-annotations
+    ├── getting-started-1.0-SNAPSHOT.jar
+    ├── getting-started-1.0-SNAPSHOT-runner
+    ├── getting-started-1.0-SNAPSHOT-runner.jar
+    ├── lib
+    │   ├── commons-codec.commons-codec-1.10.jar
+    │   ├── commons-io.commons-io-2.5.jar
+    │   ├── commons-logging.commons-logging-1.2.jar
+    │   ├── com.sun.activation.jakarta.activation-1.2.1.jar
+    │   ├── io.quarkus.arc.arc-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-arc-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-core-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-jaxb-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-resteasy-common-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-resteasy-runtime-0.11.0.jar
+    │   ├── io.quarkus.quarkus-undertow-runtime-0.11.0.jar
+    │   ├── io.smallrye.smallrye-config-1.3.5.jar
+    │   ├── io.undertow.undertow-core-2.0.17.Final.jar
+    │   ├── io.undertow.undertow-servlet-2.0.17.Final.jar
+    │   ├── javax.annotation.javax.annotation-api-1.3.2.jar
+    │   ├── javax.el.javax.el-api-3.0.0.jar
+    │   ├── javax.enterprise.cdi-api-2.0.SP1.jar
+    │   ├── javax.inject.javax.inject-1.jar
+    │   ├── javax.interceptor.javax.interceptor-api-1.2.jar
+    │   ├── javax.validation.validation-api-2.0.1.Final.jar
+    │   ├── javax.xml.bind.jaxb-api-2.3.1.jar
+    │   ├── net.jcip.jcip-annotations-1.0.jar
+    │   ├── org.apache.httpcomponents.httpclient-4.5.6.jar
+    │   ├── org.apache.httpcomponents.httpcore-4.4.10.jar
+    │   ├── org.eclipse.microprofile.config.microprofile-config-api-1.3.jar
+    │   ├── org.graalvm.sdk.graal-sdk-1.0.0-rc12.jar
+    │   ├── org.jboss.logging.jboss-logging-3.3.2.Final.jar
+    │   ├── org.jboss.logging.jboss-logging-annotations-2.1.0.Final.jar
+    │   ├── org.jboss.logmanager.jboss-logmanager-embedded-1.0.0.jar
+    │   ├── org.jboss.resteasy.resteasy-core-4.0.0.Beta8.jar
+    │   ├── org.jboss.resteasy.resteasy-core-spi-4.0.0.Beta8.jar
+    │   ├── org.jboss.slf4j.slf4j-jboss-logging-1.1.0.Final.jar
+    │   ├── org.jboss.spec.javax.servlet.jboss-servlet-api_4.0_spec-1.0.0.Final.jar
+    │   ├── org.jboss.spec.javax.ws.rs.jboss-jaxrs-api_2.1_spec-1.0.2.Final.jar
+    │   ├── org.jboss.spec.javax.xml.bind.jboss-jaxb-api_2.3_spec-1.0.1.Final.jar
+    │   ├── org.jboss.threads.jboss-threads-3.0.0.Alpha4.jar
+    │   ├── org.jboss.xnio.xnio-api-3.6.5.Final.jar
+    │   ├── org.jboss.xnio.xnio-nio-3.6.5.Final.jar
+    │   ├── org.osgi.org.osgi.annotation.versioning-1.0.0.jar
+    │   ├── org.reactivestreams.reactive-streams-1.0.2.jar
+    │   ├── org.slf4j.slf4j-api-1.7.25.jar
+    │   ├── org.wildfly.common.wildfly-common-1.5.0.Final-format-001.jar
+    │   ├── org.wildfly.security.wildfly-elytron-asn1-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-auth-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-auth-server-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-base-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-credential-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-permission-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-ssl-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-util-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-x500-2.0.0.Alpha1.jar
+    │   ├── org.wildfly.security.wildfly-elytron-x500-cert-2.0.0.Alpha1.jar
+    │   └── org.wildfly.security.wildfly-elytron-x500-cert-util-2.0.0.Alpha1.jar
+    ├── maven-archiver
+    │   └── pom.properties
+    ├── maven-status
+    │   └── maven-compiler-plugin
+    │       ├── compile
+    │       │   └── default-compile
+    │       │       ├── createdFiles.lst
+    │       │       └── inputFiles.lst
+    │       └── testCompile
+    │           └── default-testCompile
+    │               ├── createdFiles.lst
+    │               └── inputFiles.lst
+    ├── quarkus.log
+    ├── reports
+    │   ├── call_tree_getting-started-1.0-SNAPSHOT-runner_20190315_004207.txt
+    │   ├── used_classes_getting-started-1.0-SNAPSHOT-runner_20190315_004210.txt
+    │   └── used_packages_getting-started-1.0-SNAPSHOT-runner_20190315_004210.txt
+    ├── surefire-reports
+    │   ├── org.acme.quickstart.GreetingResourceTest.txt
+    │   └── TEST-org.acme.quickstart.GreetingResourceTest.xml
+    ├── test-classes
+    │   ├── io
+    │   │   ├── quarkus
+    │   │   │   ├── arc
+    │   │   │   │   ├── runtime
+    │   │   │   │   └── setup
+    │   │   │   ├── deployment
+    │   │   │   │   └── steps
+    │   │   │   ├── runner
+    │   │   │   └── runtime
+    │   │   │       └── generated
+    │   │   └── undertow
+    │   │       └── server
+    │   │           └── protocol
+    │   │               └── ajp
+    │   ├── javax
+    │   │   └── enterprise
+    │   │       └── context
+    │   │           └── control
+    │   ├── META-INF
+    │   │   └── services
+    │   └── org
+    │       ├── acme
+    │       │   └── quickstart
+    │       │       ├── GreetingResourceTest.class
+    │       │       └── NativeGreetingResourceIT.class
+    │       └── jboss
+    │           └── logmanager
+    │               └── formatters
+    ├── transformed-classes
+    ├── wiring-classes
+    │   ├── io
+    │   │   └── quarkus
+    │   │       ├── arc
+    │   │       │   ├── ActivateRequestContextInterceptor_Bean.class
+    │   │       │   ├── runtime
+    │   │       │   │   └── LifecycleEventRunner_Bean.class
+    │   │       │   └── setup
+    │   │       │       └── Default_ComponentsProvider.class
+    │   │       ├── deployment
+    │   │       │   └── steps
+    │   │       │       ├── ArcAnnotationProcessor$build4.class
+    │   │       │       ├── LifecycleEventsBuildStep$startupEvent9.class
+    │   │       │       ├── LoggingResourceProcessor$setupLoggingRuntimeInit2.class
+    │   │       │       ├── LoggingResourceProcessor$setupLoggingStaticInit1.class
+    │   │       │       ├── ResteasyScanningProcessor$setupInjection6.class
+    │   │       │       ├── UndertowArcIntegrationBuildStep$integrateRequestContext5.class
+    │   │       │       ├── UndertowBuildStep$boot8.class
+    │   │       │       └── UndertowBuildStep$build7.class
+    │   │       ├── runner
+    │   │       │   ├── ApplicationImpl1.class
+    │   │       │   ├── AutoFeature.class
+    │   │       │   └── GeneratedMain.class
+    │   │       └── runtime
+    │   │           └── generated
+    │   │               ├── ConfigHelper.class
+    │   │               ├── ConfigHelperData.class
+    │   │               └── ConfigRoot.class
+    │   ├── javax
+    │   │   └── enterprise
+    │   │       └── context
+    │   │           └── control
+    │   │               └── ActivateRequestContext_Shared_AnnotationLiteral.class
+    │   ├── META-INF
+    │   │   ├── quarkus-default-config.properties
+    │   │   └── services
+    │   │       └── io.quarkus.arc.ComponentsProvider
+    │   └── org
+    │       └── acme
+    │           └── quickstart
+    │               └── GreetingResource_Bean.class
+    └── wiring-devmode
+        ├── io
+        │   └── quarkus
+        │       ├── arc
+        │       │   ├── ActivateRequestContextInterceptor_Bean.class
+        │       │   └── runtime
+        │       │       └── LifecycleEventRunner_Bean.class
+        │       └── runtime
+        │           └── generated
+        │               ├── ConfigHelper.class
+        │               ├── ConfigHelperData.class
+        │               └── ConfigRoot.class
+        └── javax
+            └── enterprise
+                └── context
+                    └── control
+                        └── ActivateRequestContext_Shared_AnnotationLiteral.class
+```
+
+The main folder here is the 
