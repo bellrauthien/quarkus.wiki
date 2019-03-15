@@ -123,11 +123,12 @@ Also we will found Maven dependencies for JUnit and REST Assured (http://rest-as
   </dependencies>
 ```
 
-### Dockerfile
+### The Dockerfile
 
 This is a very cool feature, our application is container-ready! Notice that you should run the following Maven commands before to build the container:
 
-Download Graal VM image and package the code.
+Download Graal VM image and package the code. If you want to learn more about GraalVM just go here: https://www.graalvm.org/
+
 ```
 mvn package -Pnative -Dnative-image.docker-build=true
 ```
@@ -323,4 +324,54 @@ This is what is generated after to package the Docker image:
                         └── ActivateRequestContext_Shared_AnnotationLiteral.class
 ```
 
-The main folder here is the 
+There are, under the lib folder, all the dependencies for the application and also, under target folder, the executable file of the app. For this application it is a 20 MB executable file:
+
+```
+➜  quarkus ll target/*-runner
+-rwxr-xr-x 1 root root 20M Mar 14 18:43 target/getting-started-1.0-SNAPSHOT-runner
+```
+
+After build the container, we will have a 125MB docker container for this small application:
+```
+➜  quarkus docker images
+REPOSITORY                                      TAG                 IMAGE ID            CREATED             SIZE
+quarkus/getting-started                         latest              8e0bac93f64e        17 hours ago        125MB
+```
+
+What the Dockerfile does is to start from a minimal Fedora image, then copy and start the executable file of the application. This application is exposed through 8080 port.
+
+```
+FROM registry.fedoraproject.org/fedora-minimal
+WORKDIR /work/
+COPY target/*-runner /work/application
+RUN chmod 775 /work
+EXPOSE 8080
+CMD ["./application", "-Dquarkus.http.host=0.0.0.0"]
+```
+
+### The Service
+
+Let's take a look into the implementation class of the service. It is in the GreetingResource.java file.
+
+```
+package org.acme.quickstart;
+
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+
+@Path("/hello")
+public class GreetingResource {
+
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String hello() {
+        return "hello";
+    }
+}
+```
+
+Just that! If you are familiar with JAX-RS you will notice that there is no application class. That is one of the main differences when you use Quarkus, you don't need to create an application class. They (Quarkus) say that application class is supported but not required. In case we need to add an application class, we can do this using annotations (ApplicationScoped or RequestScoped). I think this is cool, our code will be clean.
+
+ 
