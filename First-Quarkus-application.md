@@ -374,3 +374,69 @@ public class GreetingResource {
 
 Just that! If you are familiar with JAX-RS you will notice that there is no application class. That is one of the main differences when you use Quarkus, you don't need to create an application class. They (Quarkus) say that application class is supported but not required. In case we need to add an application class, we can do this using annotations (ApplicationScoped or RequestScoped). I think this is cool, our code will be clean.
 
+# Hot deployment
+
+Probably you noticed that we run the following Maven command with dev at the end of the line when we started the app for the first time.
+
+```
+mvn compile quarkus:dev
+```
+
+What this means? Quarkus have a development mode. This is very cool when you want to increase the developer productivity. This means that when you change your source code (including resource files), those changes will be available when you send a new request to your services. You don't need to stop and start your application again when it is running on development mode. This is very nice, just change your code, test it again and you are done. Try it!
+
+I made some changes in the code. Let's see how the hot deployment works:
+
+```
+2019-03-15 12:24:30,883 INFO  [io.qua.dep.QuarkusAugmentor] (main) Beginning quarkus augmentation
+2019-03-15 12:24:31,636 INFO  [io.qua.dep.QuarkusAugmentor] (main) Quarkus augmentation completed in 753ms
+2019-03-15 12:24:31,942 INFO  [io.quarkus] (main) Quarkus 0.11.0 started in 1.233s. Listening on: http://127.0.0.1:8080
+2019-03-15 12:24:31,944 INFO  [io.quarkus] (main) Installed features: [cdi, resteasy]
+2019-03-15 12:25:29,143 INFO  [io.qua.dev] (XNIO-1 task-1) Changes source files detected, recompiling [/home/curso/quarkus/src/main/java/org/acme/quickstart/GreetingResource.java]
+2019-03-15 12:25:29,815 INFO  [io.quarkus] (XNIO-1 task-1) Quarkus stopped in 0.004s
+2019-03-15 12:25:29,815 INFO  [io.qua.dep.QuarkusAugmentor] (XNIO-1 task-1) Beginning quarkus augmentation
+2019-03-15 12:25:30,136 INFO  [io.qua.dep.QuarkusAugmentor] (XNIO-1 task-1) Quarkus augmentation completed in 321ms
+2019-03-15 12:25:30,155 INFO  [io.quarkus] (XNIO-1 task-1) Quarkus 0.11.0 started in 0.340s. Listening on: http://127.0.0.1:8080
+2019-03-15 12:25:30,156 INFO  [io.quarkus] (XNIO-1 task-1) Installed features: [cdi, resteasy]
+2019-03-15 12:25:30,157 INFO  [io.qua.dev] (XNIO-1 task-1) Hot replace total time: 1.016s 
+2019-03-15 12:26:32,610 INFO  [io.qua.dev] (XNIO-1 task-1) Changes source files detected, recompiling [/home/curso/quarkus/src/main/java/org/acme/quickstart/GreetingResource.java]
+2019-03-15 12:26:32,734 INFO  [io.quarkus] (XNIO-1 task-1) Quarkus stopped in 62.923s
+2019-03-15 12:26:32,736 INFO  [io.qua.dep.QuarkusAugmentor] (XNIO-1 task-1) Beginning quarkus augmentation
+2019-03-15 12:26:32,986 INFO  [io.qua.dep.QuarkusAugmentor] (XNIO-1 task-1) Quarkus augmentation completed in 250ms
+2019-03-15 12:26:33,013 INFO  [io.quarkus] (XNIO-1 task-1) Quarkus 0.11.0 started in 0.278s. Listening on: http://127.0.0.1:8080
+2019-03-15 12:26:33,014 INFO  [io.quarkus] (XNIO-1 task-1) Installed features: [cdi, resteasy]
+2019-03-15 12:26:33,020 INFO  [io.qua.dev] (XNIO-1 task-1) Hot replace total time: 0.411s 
+```
+
+The application started in 1.233 seconds and the hot replacements were about 1.016 seconds and 0.411 seconds. Very fast!
+
+# Conclusions
+
+1. I will make tests with other frameworks and libraries such as Helidon and others just to compare the starting time and resource usage (CPU, Memory), the executable file size, the container size and others.
+2. I like very much the hot deployment for development mode. I think it is useful when you are coding and you don't want to waste time restarting the application.
+3. I think the starting time is very fast, I need to compare with other technologies but I think Quarkus is very decent.
+4. I like that it is container ready (you will have a Dockerfile) but I would like to have an app.yml for K8s-ready apps. This can be a good new feature.
+5. I will to collect some metrics for this and more applications and compare the performance between different technologies. That will be interesting.
+
+# Update
+
+I did build a Docker container for a Helidon similar app. The results are the following.
+
+## Containers
+
+This is the size of the Docker containers, Quarks container is the half of size of the Helidon container:
+
+```
+➜  helidon-quickstart-mp docker images
+REPOSITORY                                      TAG                 IMAGE ID            CREATED             SIZE
+helidon-quickstart-mp                           latest              d9debbc656fd        4 seconds ago       210MB
+quarkus/getting-started                         latest              8e0bac93f64e        18 hours ago        125MB
+```
+## Maven Packages
+
+This is the size of Maven packages for both applications:
+
+```
+-rw-r--r-- 1 curso curso 5.3K Mar 14 18:39 getting-started-1.0-SNAPSHOT.jar
+-rw-r--r-- 1 curso curso  11K Mar 15 12:38 helidon-quickstart-mp.jar
+```
+Helidon package is bigger than Quarkus.
